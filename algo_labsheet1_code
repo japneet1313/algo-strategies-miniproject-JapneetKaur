@@ -1,0 +1,123 @@
+import time
+import random
+import matplotlib.pyplot as plt
+
+%matplotlib inline
+
+
+# 1. MERGE SORT (DIVIDE & CONQUER)
+def merge(left, right):
+    result = []
+    i = j = 0
+
+    while i < len(left) and j < len(right):
+        if left[i] < right[j]:
+            result.append(left[i])
+            i += 1
+        else:
+            result.append(right[j])
+            j += 1
+
+    result.extend(left[i:])
+    result.extend(right[j:])
+    return result
+
+
+def merge_sort(arr):
+    if len(arr) <= 1:
+        return arr
+
+    mid = len(arr) // 2
+    left = merge_sort(arr[:mid])
+    right = merge_sort(arr[mid:])
+
+    return merge(left, right)
+print("===== MERGE SORT =====")
+arr = [45, 12, 78, 3, 56, 23, 89, 1]
+print("Original Array:", arr)
+print("Sorted Array:", merge_sort(arr))
+
+#OUTPUT
+===== MERGE SORT =====
+Original Array: [45, 12, 78, 3, 56, 23, 89, 1]
+Sorted Array: [1, 3, 12, 23, 45, 56, 78, 89]
+
+
+# 2. SORTING COMPARISON (GRAPH)
+def bubble_sort(arr):
+    n = len(arr)
+    for i in range(n):
+        for j in range(0, n - i - 1):
+            if arr[j] > arr[j + 1]:
+                arr[j], arr[j + 1] = arr[j + 1], arr[j]
+    return arr
+
+
+def compare_sorting():
+    sizes = [100, 300, 600, 1000]
+    bubble_times = []
+    merge_times = []
+
+    print("===== SORTING PERFORMANCE COMPARISON =====")
+
+    for size in sizes:
+        arr = [random.randint(1, 5000) for _ in range(size)]
+
+        start = time.time()
+        bubble_sort(arr.copy())
+        bubble_times.append(time.time() - start)
+        start = time.time()
+        merge_sort(arr.copy())
+        merge_times.append(time.time() - start)
+
+    print("Input Sizes:", sizes)
+    print("Bubble Sort Times:", bubble_times)
+    print("Merge Sort Times:", merge_times)
+
+    plt.figure(figsize=(8, 5))
+    plt.plot(sizes, bubble_times, marker='o', label='Bubble Sort')
+    plt.plot(sizes, merge_times, marker='o', label='Merge Sort')
+    plt.xlabel("Input Size")
+    plt.ylabel("Execution Time (seconds)")
+    plt.title("Bubble Sort vs Merge Sort")
+    plt.legend()
+    plt.grid(True)
+    plt.show()
+
+compare_sorting()
+
+#OUTPUT
+===== SORTING PERFORMANCE COMPARISON =====
+Input Sizes: [100, 300, 600, 1000]
+Bubble Sort Times: [0.0007548332214355469, 0.006323099136352539, 0.03632974624633789, 0.11589574813842773]
+Merge Sort Times: [0.0003540515899658203, 0.0013470649719238281, 0.0034074783325195312, 0.006611347198486328]
+
+
+# 3. GREEDY (ACTIVITY SELECTION)
+def activity_selection(start, finish):
+    activities = sorted(zip(start, finish), key=lambda x: x[1])
+
+    selected = [activities[0]]
+    last_finish = activities[0][1]
+
+    for i in range(1, len(activities)):
+        if activities[i][0] >= last_finish:
+            selected.append(activities[i])
+            last_finish = activities[i][1]
+
+    return selected
+
+
+print("===== GREEDY (ACTIVITY SELECTION) =====")
+start = [2, 1, 3, 0, 5, 8, 5]
+finish = [3, 4, 5, 6, 7, 9, 9]
+
+selected_activities = activity_selection(start, finish)
+print("Selected Activities:", selected_activities)
+print("Number of Activities Selected:", len(selected_activities))
+
+#OUTPUT
+===== GREEDY (ACTIVITY SELECTION) =====
+Selected Activities: [(2, 3), (3, 5), (5, 7), (8, 9)]
+Number of Activities Selected: 4
+
